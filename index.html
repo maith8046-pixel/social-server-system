@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+<meta charset="UTF-8">
+<title>نظام سجل المعاملات</title>
+
+<style>
+body{
+    font-family: Tahoma;
+    margin:0;
+    background:#f4f6f5;
+}
+
+header{
+    background:#1f5c3a;
+    color:white;
+    text-align:center;
+    padding:15px;
+}
+
+.container{
+    width:90%;
+    margin:auto;
+}
+
+.card{
+    background:white;
+    padding:15px;
+    margin-top:15px;
+    border-radius:10px;
+}
+
+input,select,button{
+    width:100%;
+    padding:10px;
+    margin-top:10px;
+}
+
+button{
+    background:#1f5c3a;
+    color:white;
+    border:none;
+    cursor:pointer;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:10px;
+}
+
+td,th{
+    border:1px solid #ddd;
+    padding:8px;
+    text-align:center;
+}
+
+.whatsapp{
+    color:#25D366;
+    font-size:20px;
+    text-decoration:none;
+}
+</style>
+
+</head>
+
+<body>
+
+<header>
+<h3>نظام سجل المعاملات الإلكتروني</h3>
+<p>مركز التنمية الاجتماعية بحائل</p>
+</header>
+
+<div class="container">
+
+<!-- إضافة -->
+<div class="card">
+<h3>إضافة معاملة</h3>
+
+<input id="name" placeholder="اسم المستفيد">
+<input id="phone" placeholder="رقم الجوال">
+
+<select id="status">
+<option>قيد المراجعة</option>
+<option>مكتملة</option>
+<option>يوجد خطأ</option>
+<option>غير مكتملة</option>
+</select>
+
+<button onclick="add()">حفظ</button>
+</div>
+
+<!-- بحث -->
+<div class="card">
+<input id="search" onkeyup="render()" placeholder="بحث...">
+</div>
+
+<!-- جدول -->
+<div class="card">
+<table>
+<thead>
+<tr>
+<th>رقم</th>
+<th>اسم</th>
+<th>جوال</th>
+<th>حالة</th>
+<th>واتساب</th>
+</tr>
+</thead>
+<tbody id="table"></tbody>
+</table>
+</div>
+
+</div>
+
+<script>
+
+let data = JSON.parse(localStorage.getItem("data") || "[]");
+let id = data.length;
+
+function add(){
+    let name=document.getElementById("name").value;
+    let phone=document.getElementById("phone").value;
+    let status=document.getElementById("status").value;
+
+    id++;
+
+    data.push({
+        id:id,
+        name:name,
+        phone:phone,
+        status:status
+    });
+
+    localStorage.setItem("data",JSON.stringify(data));
+    render();
+}
+
+function render(){
+
+let search=document.getElementById("search")?.value || "";
+let table=document.getElementById("table");
+
+table.innerHTML="";
+
+data
+.filter(x=>x.name.includes(search)||String(x.id).includes(search))
+.forEach(r=>{
+
+let msg=`عزيزي المستفيد رقم (${r.id})، حالة معاملتكم: ${r.status} لدى مركز التنمية الاجتماعية بحائل`;
+
+let wa=`https://wa.me/${r.phone}?text=`+encodeURIComponent(msg);
+
+table.innerHTML+=`
+<tr>
+<td>${r.id}</td>
+<td>${r.name}</td>
+<td>${r.phone}</td>
+<td>${r.status}</td>
+<td><a class="whatsapp" target="_blank" href="${wa}">💬</a></td>
+</tr>
+`;
+});
+
+}
+
+render();
+
+</script>
+
+</body>
+</html>
